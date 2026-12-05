@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CafeController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\CustomerMenuController;
 use Illuminate\Support\Facades\Route;
 
-// ---------- Login & Register (hanya untuk tamu) ----------
+// ---------- Auth (guest) ----------
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -12,12 +15,21 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ---------- HALAMAN PELANGGAN (publik) ----------
+Route::get('/', [CustomerMenuController::class, 'index'])
+    ->name('pelanggan.index');
+
+Route::get('/menu/{menu}', [CustomerMenuController::class, 'show'])
+    ->name('pelanggan.detail');
 
 // ---------- Halaman yang wajib login ----------
 Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => redirect('/supplier'));
 
+    // Modul supplier
     Route::prefix('{modul}')
         ->where(['modul' => 'supplier'])
         ->group(function () {
@@ -28,4 +40,10 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', [CafeController::class, 'update'])->whereNumber('id')->name('cafe.update');
             Route::delete('/{id}', [CafeController::class, 'destroy'])->whereNumber('id')->name('cafe.destroy');
         });
+
+    // HALAMAN ADMIN
+    Route::resource('categories', CategoryController::class)
+        ->except(['show']);
+
+    Route::resource('menus', MenuController::class);
 });
