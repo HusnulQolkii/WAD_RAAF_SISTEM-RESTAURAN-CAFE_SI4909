@@ -1,7 +1,20 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\CustomerMenuController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// HALAMAN PELANGGAN
+Route::get('/', [CustomerMenuController::class, 'index'])
+    ->name('pelanggan.index');
+
+Route::get('/menu/{menu}', [CustomerMenuController::class, 'show'])
+    ->name('pelanggan.detail');
+
+// HALAMAN ADMIN
+Route::resource('categories', CategoryController::class)
+    ->except(['show']);
+
+Route::resource('menus', MenuController::class);
