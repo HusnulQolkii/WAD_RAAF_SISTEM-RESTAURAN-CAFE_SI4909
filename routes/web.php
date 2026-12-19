@@ -6,15 +6,17 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\CustomerMenuController;
 
-// HALAMAN PELANGGAN
 Route::get('/', [CustomerMenuController::class, 'index'])
     ->name('pelanggan.index');
 
 Route::get('/menu/{menu}', [CustomerMenuController::class, 'show'])
     ->name('pelanggan.detail');
 
-// HALAMAN ADMIN
 Route::resource('categories', CategoryController::class)
     ->except(['show']);
 
 Route::resource('menus', MenuController::class);
+
+Route::get('/api/menus', function () {
+    return \App\Models\Menu::all();
+});
